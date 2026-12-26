@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>College Fit</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14213d">
+<meta name="claude:search" content="A college match tool. Enter GPA, test scores, activities and preferences to get reach, target and likely colleges with key facts about each.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f8;--card:#fff;--ink:#14213d;--mute:#586481;--line:#c9d2e3;--hi:#ffd84d;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101727;--card:#1a2338;--ink:#eef2fb;--mute:#a7b2cc;--line:#35425f}}
+:root[data-theme=dark]{--bg:#101727;--card:#1a2338;--ink:#eef2fb;--mute:#a7b2cc;--line:#35425f}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:2.6rem;line-height:1.05;margin:0 0 8px}h2{margin:32px 0 8px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:.9rem}
+input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+button{grid-column:1/-1;background:var(--hi);color:#14213d;border:0;font-weight:700;cursor:pointer}
+article{background:var(--card);border-left:6px solid var(--hi);padding:14px 16px;margin:10px 0}
+article h3{margin:0}small,p.m{color:var(--mute)}a{color:inherit}
+</style></head><body><main>
+<h1>Find where you fit</h1>
+<p class="m">Enter your stats. Nothing is saved or sent anywhere.</p>
+<form id="f">
+<label>Unweighted GPA (0–4)<input id="gpa" type="number" min="0" max="4" step="0.01" required></label>
+<label>SAT (optional)<input id="sat" type="number" min="400" max="1600" step="10"></label>
+<label>ACT (optional)<input id="act" type="number" min="1" max="36"></label>
+<label>AP / IB / honors classes<input id="ap" type="number" min="0" max="30" value="0"></label>
+<label>Extracurriculars<select id="ec"><option value="0">A few clubs</option><option value="1">Steady commitment, some leadership</option><option value="2">Strong leadership or regional awards</option><option value="3">National or international level</option></select></label>
+<label>Major<select id="major"><option value="">Undecided</option><option value="cs">Computer science</option><option value="eng">Engineering</option><option value="bio">Biology / pre-med</option><option value="bus">Business</option><option value="hum">Humanities / social science</option><option value="art">Arts / design</option></select></label>
+<label>Home state<select id="home"><option value="CA">California</option><option value="">Somewhere else</option></select></label>
+<label>Where do you want to go?<select id="reg"><option value="">Anywhere</option><option value="CA">California</option><option value="W">West</option><option value="M">Midwest</option><option value="S">South</option><option value="E">Northeast</option></select></label>
+<label>School size<select id="size"><option value="">Any</option><option value="S">Small</option><option value="M">Medium</option><option value="L">Large</option></select></label>
+<label>Max yearly cost before aid<select id="cost"><option value="999">No limit</option><option value="35">$35k</option><option value="55">$55k</option><option value="75">$75k</option></select></label>
+<button>Find my colleges</button>
+</form>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+// name|region|admit%|SAT mid|GPA|in-state $k|out $k|size|strengths|note   (SAT 0 = test scores not used)
+const D=`Stanford|CA|4|1530|3.95|90|90|M|cs eng bio bus hum|Silicon Valley ties
+MIT|E|5|1540|3.95|86|86|M|cs eng bio|Intense, hands-on research
+Harvard|E|4|1540|3.95|87|87|M|bio hum bus cs|Large need-based aid budget
+Carnegie Mellon|E|12|1530|3.9|87|87|M|cs eng art bus|Top CS and design
+UC Berkeley|CA|12|0|3.92|44|80|L|cs eng bio bus hum|Huge, competitive, strong everywhere
+UCLA|CA|9|0|3.93|42|78|L|bio bus hum art cs|Big campus in Westwood
+USC|CA|10|1500|3.85|96|96|L|bus art cs eng|Strong alumni network
+UC San Diego|CA|27|0|3.88|42|78|L|bio cs eng|Research and STEM focus
+UC Irvine|CA|28|0|3.82|42|78|L|cs bio bus|Friendly, suburban
+UC Davis|CA|42|0|3.75|43|79|L|bio eng hum|Great for life sciences
+UC Santa Cruz|CA|62|0|3.6|44|80|L|cs bio art|Redwood campus
+Cal Poly SLO|CA|30|0|3.85|34|52|L|eng cs bus art|Learn-by-doing
+San José State|CA|80|0|3.3|30|44|L|cs eng bus art|Feeds local tech firms
+San Diego State|CA|35|0|3.7|34|48|L|bus bio hum|Lively campus life
+Santa Clara|CA|45|1420|3.7|87|87|M|bus eng cs|Small classes in Silicon Valley
+Harvey Mudd|CA|13|1530|3.9|93|93|S|eng cs|Rigorous STEM college
+Pomona|CA|7|1520|3.93|90|90|S|hum bio cs|Liberal arts with consortium
+U of Washington|W|40|1380|3.75|33|64|L|cs eng bio|CS admits separately and is very tough
+Oregon State|W|80|1240|3.5|31|53|L|eng cs bio|Solid, accessible engineering
+Arizona State|W|89|1230|3.4|29|52|L|bus eng art cs|Honors college and merit aid
+U of Michigan|M|16|1440|3.87|35|80|L|eng bus cs hum|Big school spirit
+UIUC|M|42|1420|3.75|33|56|L|cs eng bus|Elite engineering and CS
+Purdue|M|50|1340|3.7|23|44|L|eng cs|Strong value for STEM
+U of Wisconsin|M|45|1420|3.8|28|60|L|bio bus hum cs|Classic college town
+Grinnell|M|13|1470|3.85|85|85|S|hum bio|Generous aid
+UT Austin|S|29|1360|3.75|31|64|L|cs eng bus hum|Austin tech scene
+Georgia Tech|S|15|1440|3.9|29|55|L|eng cs bus|Demanding, career-focused
+Rice|S|8|1540|3.95|82|82|S|eng bio cs|Residential college system
+UNC Chapel Hill|S|18|1420|3.88|26|62|L|bio hum bus|Very hard from out of state
+Cornell|E|8|1520|3.9|92|92|L|eng cs bio bus|Rural Ivy
+NYU|E|9|1520|3.8|93|93|L|bus art hum|City is the campus
+Northeastern|E|6|1500|3.85|88|88|L|cs eng bus|Paid co-op jobs
+Rutgers|E|65|1360|3.6|37|55|L|bus cs bio|Near NYC jobs
+RISD|E|17|1400|3.6|85|85|S|art|Portfolio matters most`.split('\n').map(r=>r.split('|'));
+const $=id=>document.getElementById(id);
+const act2sat={36:1590,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040};
+$('f').onsubmit=e=>{e.preventDefault();
+const gpa=+$('gpa').value,act=+$('act').value,sat=Math.max(+$('sat').value,act?act2sat[act]||900:0),ap=+$('ap').value,ec=+$('ec').value,major=$('major').value,home=$('home').value,reg=$('reg').value,size=$('size').value,max=+$('cost').value;
+const list=D.map(([n,r,a,s,g,ci,co,z,m,note])=>{
+ const cost=+(r==='CA'&&home==='CA'?ci:co);
+ let p=(gpa-g)*5+(Math.min(ap,10)-6)*.08+(ec-1.5)*.3;
+ if(+s&&sat)p+=(sat-s)/100*.5;
+ let tier=a<20?'Reach':p<-.6?'Reach':p>.5&&a>=35?'Likely':'Target';
+ const skip=(p<-2.5)||cost>max||(reg&&(reg==='W'?!['W','CA'].includes(r):reg!==r));
+ const fit=(major&&m.includes(major)?3:0)+(size===z?2:0)+p;
+ return{n,a,s,cost,m,note,tier,skip,fit}}).filter(c=>!c.skip&&(!major||c.m.includes(major)));
+$('out').innerHTML=['Target','Likely','Reach'].map(t=>{
+ const x=list.filter(c=>c.tier===t).sort((a,b)=>b.fit-a.fit).slice(0,5);
+ return`<h2>${t}</h2>`+(x.length?x.map(c=>`<article><h3>${c.n}</h3><div>${c.note}</div><small>Admit rate about ${c.a}%. ${+c.s?'Typical SAT about '+c.s:'Test scores not used'}. Sticker price about $${c.cost}k a year.</small><br><a target="_blank" rel="noopener" href="https://collegescorecard.ed.gov/search/?search=${encodeURIComponent(c.n)}">Check official data</a></article>`).join(''):'<p class="m">No matches here. Try loosening location, cost or major.</p>')}).join('')+'<p class="m">Figures are rough estimates and these groups are not predictions. Majors like CS can be much harder than the overall rate. Financial aid can lower the price a lot.</p>';
+$('out').scrollIntoView()};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
