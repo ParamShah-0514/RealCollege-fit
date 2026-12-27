@@ -1,92 +1,155 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>College Fit</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14213d">
-<meta name="claude:search" content="A college match tool. Enter GPA, test scores, activities and preferences to get reach, target and likely colleges with key facts about each.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f8;--card:#fff;--ink:#14213d;--mute:#586481;--line:#c9d2e3;--hi:#ffd84d;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101727;--card:#1a2338;--ink:#eef2fb;--mute:#a7b2cc;--line:#35425f}}
-:root[data-theme=dark]{--bg:#101727;--card:#1a2338;--ink:#eef2fb;--mute:#a7b2cc;--line:#35425f}
-*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:2.6rem;line-height:1.05;margin:0 0 8px}h2{margin:32px 0 8px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-label{display:grid;gap:4px;font-size:.9rem}
-input,select,button{font:inherit;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
-button{grid-column:1/-1;background:var(--hi);color:#14213d;border:0;font-weight:700;cursor:pointer}
-article{background:var(--card);border-left:6px solid var(--hi);padding:14px 16px;margin:10px 0}
-article h3{margin:0}small,p.m{color:var(--mute)}a{color:inherit}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f8;--card:#fff;--ink:#14213d;--line:#c9d2e3;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#101727;--card:#1a2338;--ink:#eef2fb;--line:#35425f}}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px}h1{margin:0}
+label{display:grid;gap:4px;margin:12px 0;font-weight:600}
+input,textarea,button{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{background:#ffd84d;color:#14213d;border:0;font-weight:700}
+article{background:var(--card);border-left:6px solid #ffd84d;padding:12px 16px;margin:10px 0}h3{margin:0}ul{margin:6px 0;padding-left:20px}
 </style></head><body><main>
-<h1>Find where you fit</h1>
-<p class="m">Enter your stats. Nothing is saved or sent anywhere.</p>
+<h1>Find where you fit</h1><p>Type your info. Your stats are never sent anywhere. Saved schools stay on this device.</p>
 <form id="f">
 <label>Unweighted GPA (0–4)<input id="gpa" type="number" min="0" max="4" step="0.01" required></label>
 <label>SAT (optional)<input id="sat" type="number" min="400" max="1600" step="10"></label>
 <label>ACT (optional)<input id="act" type="number" min="1" max="36"></label>
 <label>AP / IB / honors classes<input id="ap" type="number" min="0" max="30" value="0"></label>
-<label>Extracurriculars<select id="ec"><option value="0">A few clubs</option><option value="1">Steady commitment, some leadership</option><option value="2">Strong leadership or regional awards</option><option value="3">National or international level</option></select></label>
-<label>Major<select id="major"><option value="">Undecided</option><option value="cs">Computer science</option><option value="eng">Engineering</option><option value="bio">Biology / pre-med</option><option value="bus">Business</option><option value="hum">Humanities / social science</option><option value="art">Arts / design</option></select></label>
-<label>Home state<select id="home"><option value="CA">California</option><option value="">Somewhere else</option></select></label>
-<label>Where do you want to go?<select id="reg"><option value="">Anywhere</option><option value="CA">California</option><option value="W">West</option><option value="M">Midwest</option><option value="S">South</option><option value="E">Northeast</option></select></label>
-<label>School size<select id="size"><option value="">Any</option><option value="S">Small</option><option value="M">Medium</option><option value="L">Large</option></select></label>
-<label>Max yearly cost before aid<select id="cost"><option value="999">No limit</option><option value="35">$35k</option><option value="55">$55k</option><option value="75">$75k</option></select></label>
-<button>Find my colleges</button>
-</form>
-<div id="out" aria-live="polite"></div>
-</main>
+<label>Activities, one per line<textarea id="ec" rows="5" placeholder="Robotics captain, 3 years, won state award&#10;Volunteer at library, 100 hours"></textarea></label>
+<label>Intended major<input id="major" placeholder="e.g. nursing, data science, film"></label>
+<label>Home state (2 letters)<input id="home" maxlength="2" placeholder="CA"></label>
+<label>States you want (blank = anywhere)<input id="want" placeholder="CA, NY, WA"></label>
+<label>Max yearly cost in $ (optional)<input id="cost" type="number" min="0" step="1000"></label>
+<button>Find my colleges</button></form>
+<div id="out" aria-live="polite"></div><h2>My list</h2><div id="mine"></div></main>
 <script>
-// name|region|admit%|SAT mid|GPA|in-state $k|out $k|size|strengths|note   (SAT 0 = test scores not used)
-const D=`Stanford|CA|4|1530|3.95|90|90|M|cs eng bio bus hum|Silicon Valley ties
-MIT|E|5|1540|3.95|86|86|M|cs eng bio|Intense, hands-on research
-Harvard|E|4|1540|3.95|87|87|M|bio hum bus cs|Large need-based aid budget
-Carnegie Mellon|E|12|1530|3.9|87|87|M|cs eng art bus|Top CS and design
-UC Berkeley|CA|12|0|3.92|44|80|L|cs eng bio bus hum|Huge, competitive, strong everywhere
-UCLA|CA|9|0|3.93|42|78|L|bio bus hum art cs|Big campus in Westwood
-USC|CA|10|1500|3.85|96|96|L|bus art cs eng|Strong alumni network
-UC San Diego|CA|27|0|3.88|42|78|L|bio cs eng|Research and STEM focus
-UC Irvine|CA|28|0|3.82|42|78|L|cs bio bus|Friendly, suburban
-UC Davis|CA|42|0|3.75|43|79|L|bio eng hum|Great for life sciences
-UC Santa Cruz|CA|62|0|3.6|44|80|L|cs bio art|Redwood campus
-Cal Poly SLO|CA|30|0|3.85|34|52|L|eng cs bus art|Learn-by-doing
-San José State|CA|80|0|3.3|30|44|L|cs eng bus art|Feeds local tech firms
-San Diego State|CA|35|0|3.7|34|48|L|bus bio hum|Lively campus life
-Santa Clara|CA|45|1420|3.7|87|87|M|bus eng cs|Small classes in Silicon Valley
-Harvey Mudd|CA|13|1530|3.9|93|93|S|eng cs|Rigorous STEM college
-Pomona|CA|7|1520|3.93|90|90|S|hum bio cs|Liberal arts with consortium
-U of Washington|W|40|1380|3.75|33|64|L|cs eng bio|CS admits separately and is very tough
-Oregon State|W|80|1240|3.5|31|53|L|eng cs bio|Solid, accessible engineering
-Arizona State|W|89|1230|3.4|29|52|L|bus eng art cs|Honors college and merit aid
-U of Michigan|M|16|1440|3.87|35|80|L|eng bus cs hum|Big school spirit
-UIUC|M|42|1420|3.75|33|56|L|cs eng bus|Elite engineering and CS
-Purdue|M|50|1340|3.7|23|44|L|eng cs|Strong value for STEM
-U of Wisconsin|M|45|1420|3.8|28|60|L|bio bus hum cs|Classic college town
-Grinnell|M|13|1470|3.85|85|85|S|hum bio|Generous aid
-UT Austin|S|29|1360|3.75|31|64|L|cs eng bus hum|Austin tech scene
-Georgia Tech|S|15|1440|3.9|29|55|L|eng cs bus|Demanding, career-focused
-Rice|S|8|1540|3.95|82|82|S|eng bio cs|Residential college system
-UNC Chapel Hill|S|18|1420|3.88|26|62|L|bio hum bus|Very hard from out of state
-Cornell|E|8|1520|3.9|92|92|L|eng cs bio bus|Rural Ivy
-NYU|E|9|1520|3.8|93|93|L|bus art hum|City is the campus
-Northeastern|E|6|1500|3.85|88|88|L|cs eng bus|Paid co-op jobs
-Rutgers|E|65|1360|3.6|37|55|L|bus cs bio|Near NYC jobs
-RISD|E|17|1400|3.6|85|85|S|art|Portfolio matters most`.split('\n').map(r=>r.split('|'));
-const $=id=>document.getElementById(id);
-const act2sat={36:1590,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040};
-$('f').onsubmit=e=>{e.preventDefault();
-const gpa=+$('gpa').value,act=+$('act').value,sat=Math.max(+$('sat').value,act?act2sat[act]||900:0),ap=+$('ap').value,ec=+$('ec').value,major=$('major').value,home=$('home').value,reg=$('reg').value,size=$('size').value,max=+$('cost').value;
-const list=D.map(([n,r,a,s,g,ci,co,z,m,note])=>{
- const cost=+(r==='CA'&&home==='CA'?ci:co);
- let p=(gpa-g)*5+(Math.min(ap,10)-6)*.08+(ec-1.5)*.3;
- if(+s&&sat)p+=(sat-s)/100*.5;
- let tier=a<20?'Reach':p<-.6?'Reach':p>.5&&a>=35?'Likely':'Target';
- const skip=(p<-2.5)||cost>max||(reg&&(reg==='W'?!['W','CA'].includes(r):reg!==r));
- const fit=(major&&m.includes(major)?3:0)+(size===z?2:0)+p;
- return{n,a,s,cost,m,note,tier,skip,fit}}).filter(c=>!c.skip&&(!major||c.m.includes(major)));
-$('out').innerHTML=['Target','Likely','Reach'].map(t=>{
- const x=list.filter(c=>c.tier===t).sort((a,b)=>b.fit-a.fit).slice(0,5);
- return`<h2>${t}</h2>`+(x.length?x.map(c=>`<article><h3>${c.n}</h3><div>${c.note}</div><small>Admit rate about ${c.a}%. ${+c.s?'Typical SAT about '+c.s:'Test scores not used'}. Sticker price about $${c.cost}k a year.</small><br><a target="_blank" rel="noopener" href="https://collegescorecard.ed.gov/search/?search=${encodeURIComponent(c.n)}">Check official data</a></article>`).join(''):'<p class="m">No matches here. Try loosening location, cost or major.</p>')}).join('')+'<p class="m">Figures are rough estimates and these groups are not predictions. Majors like CS can be much harder than the overall rate. Financial aid can lower the price a lot.</p>';
-$('out').scrollIntoView()};
+// name|state|admit%|SAT(0=not used)|GPA|in $k|out $k|size|majors
+const D=`Stanford|CA|4|1530|3.95|90|90|M|cebuh
+UC Berkeley|CA|12|0|3.92|44|80|L|cebuh
+UCLA|CA|9|0|3.93|42|78|L|cebuha
+UC San Diego|CA|27|0|3.88|42|78|L|cebuh
+UC Irvine|CA|28|0|3.82|42|78|L|cebuha
+UC Santa Barbara|CA|33|0|3.85|44|80|L|cebuh
+UC Davis|CA|42|0|3.75|43|79|L|cebuha
+UC Santa Cruz|CA|62|0|3.6|44|80|L|cebha
+UC Riverside|CA|72|0|3.55|40|76|L|cebuh
+UC Merced|CA|90|0|3.4|38|72|M|cebuh
+Cal Poly SLO|CA|30|0|3.85|34|52|L|cebua
+Cal Poly Pomona|CA|60|0|3.5|29|44|L|cebua
+San José State|CA|80|0|3.3|30|44|L|cebuha
+San Diego State|CA|35|0|3.7|34|48|L|cebuha
+Cal State Long Beach|CA|40|0|3.6|27|42|L|cebuha
+Cal State Fullerton|CA|70|0|3.4|27|42|L|cebuha
+San Francisco State|CA|90|0|3.2|30|44|L|cbuha
+Chico State|CA|93|0|3.2|30|44|M|cebuh
+Sacramento State|CA|92|0|3.2|28|42|L|cebuh
+Santa Clara|CA|45|1420|3.7|87|87|M|cebuh
+USC|CA|10|1500|3.85|96|96|L|cebuha
+Loyola Marymount|CA|40|1390|3.75|85|85|M|cebha
+U of San Diego|CA|52|1340|3.7|83|83|M|cebuh
+U of San Francisco|CA|70|1310|3.5|82|82|M|cbuh
+U of the Pacific|CA|92|1260|3.5|75|75|S|cebuh
+Chapman|CA|65|1340|3.65|88|88|M|cbuha
+Caltech|CA|3|1550|3.97|90|90|S|ceu
+Harvey Mudd|CA|13|1530|3.9|93|93|S|ce
+Pomona|CA|7|1520|3.93|90|90|S|cuh
+Occidental|CA|38|1430|3.7|88|88|S|uha
+U of Washington|WA|40|1380|3.75|33|64|L|cebuh
+Washington State|WA|85|1150|3.4|30|48|L|cebuh
+U of Oregon|OR|85|1220|3.55|32|60|L|cbuha
+Oregon State|OR|80|1240|3.5|31|53|L|cebuh
+Arizona State|AZ|89|1230|3.4|29|52|L|cebuha
+U of Arizona|AZ|86|1230|3.4|31|58|L|cebuha
+CU Boulder|CO|80|1280|3.6|32|62|L|cebuha
+Colorado School of Mines|CO|60|1370|3.75|38|62|M|ce
+U of Utah|UT|87|1260|3.55|24|48|L|cebuha
+UNLV|NV|85|1140|3.3|24|40|L|cebuh
+U of Michigan|MI|16|1440|3.87|35|80|L|cebuha
+Michigan State|MI|85|1200|3.6|30|58|L|cebuh
+UIUC|IL|42|1420|3.75|33|56|L|cebuha
+Northwestern|IL|7|1520|3.92|92|92|M|cebuha
+UChicago|IL|5|1540|3.93|92|92|M|cubh
+Purdue|IN|50|1340|3.7|23|44|L|cebuh
+Indiana U|IN|78|1260|3.6|27|58|L|cbuha
+Ohio State|OH|55|1360|3.7|29|55|L|cebuha
+U of Wisconsin|WI|45|1420|3.8|28|60|L|cebuh
+U of Minnesota|MN|75|1360|3.65|32|52|L|cebuh
+U of Iowa|IA|85|1210|3.6|25|47|L|cebuha
+Grinnell|IA|13|1470|3.85|85|85|S|cuh
+UT Austin|TX|29|1360|3.75|31|64|L|cebuha
+Texas A&M|TX|60|1280|3.65|31|58|L|cebuh
+UT Dallas|TX|65|1310|3.6|30|54|L|cebuh
+Rice|TX|8|1540|3.95|82|82|S|cebuh
+Georgia Tech|GA|15|1440|3.9|29|55|L|cebu
+U of Georgia|GA|40|1320|3.85|27|51|L|cbuh
+U of Florida|FL|24|1390|3.9|22|45|L|cebuha
+Florida State|FL|25|1300|3.8|22|37|L|cbuha
+UNC Chapel Hill|NC|18|1420|3.88|26|62|L|cbuh
+NC State|NC|40|1360|3.75|26|52|L|cebu
+Duke|NC|6|1540|3.95|92|92|M|cebuh
+Virginia Tech|VA|55|1300|3.7|32|55|L|cebuh
+U of Virginia|VA|17|1430|3.9|38|78|L|cebuh
+Vanderbilt|TN|6|1540|3.93|92|92|M|cebuha
+U of Maryland|MD|45|1410|3.8|30|60|L|cebuh
+MIT|MA|5|1540|3.95|86|86|M|cebuh
+Harvard|MA|4|1540|3.95|87|87|M|cebuh
+Boston U|MA|11|1470|3.85|92|92|L|cebuha
+Northeastern|MA|6|1500|3.85|88|88|L|cebuha
+UMass Amherst|MA|60|1380|3.7|36|60|L|cebuh
+Cornell|NY|8|1520|3.9|92|92|L|cebuha
+Columbia|NY|4|1540|3.93|92|92|M|cebuh
+NYU|NY|9|1520|3.8|93|93|L|cbuha
+Stony Brook|NY|49|1390|3.7|29|50|L|cebuh
+Syracuse|NY|45|1310|3.65|88|88|L|cbuha
+Rutgers|NJ|65|1360|3.6|37|55|L|cebuh
+Princeton|NJ|5|1540|3.95|86|86|M|cebuh
+Penn State|PA|55|1300|3.6|35|56|L|cebuha
+Carnegie Mellon|PA|12|1530|3.9|87|87|M|cebha
+Pitt|PA|55|1360|3.75|36|55|L|cebuh
+Drexel|PA|78|1300|3.5|80|80|M|cebua
+UConn|CT|55|1330|3.65|35|58|L|cebuh
+Yale|CT|5|1540|3.95|91|91|M|cebuha
+RISD|RI|17|1400|3.6|85|85|S|a
+Brown|RI|5|1530|3.95|91|91|M|cebuh`.split('\n').map(r=>r.split('|'));
+const $=i=>document.getElementById(i),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const acts={36:1590,35:1540,34:1500,33:1460,32:1430,31:1400,30:1370,29:1340,28:1310,27:1280,26:1240,25:1210,24:1180,23:1140,22:1110,21:1080,20:1040};
+const majors=[['c',/comput|software|data|cyber|\bcs\b|\bai\b/i],['e',/engineer|robot|aero|mechan|electric/i],['b',/bio|med|nurs|health|neuro|chem/i],['u',/business|econ|financ|market|account/i],['a',/art|design|film|music|theat|architect|animat/i],['h',/hist|english|psych|politic|law|soci|communi|journal|philos|educat/i]];
+function rate(t){
+ if(/international|national|olympiad|usamo|usaco (gold|plat)|published|isef/i.test(t))return[3,'National-level: a major strength.'];
+ if(/\bstate\b|regional|county|all-?star/i.test(t))return[2,'Regional or state recognition: strong. Say what you placed.'];
+ if(/president|captain|found|lead|editor|director|intern|research|\bjob\b|work/i.test(t))return[1.5,'Leadership or real experience: good. Add a measurable result.'];
+ return[.5,'Participation. A role, hours or an outcome would strengthen it.']}
+$('f').onsubmit=ev=>{ev.preventDefault();
+const gpa=+$('gpa').value,act=+$('act').value,sat=Math.max(+$('sat').value,act?acts[act]||900:0),ap=+$('ap').value;
+const lines=$('ec').value.split('\n').map(x=>x.trim()).filter(Boolean),r=lines.map(rate);
+const top=r.map(x=>x[0]).sort((a,b)=>b-a),ec=Math.min(3,(top[0]||0)*.7+((top[1]||0)+(top[2]||0))*.25);
+const mt=$('major').value.trim(),tag=(majors.find(m=>m[1].test(mt))||[])[0],home=$('home').value.trim().toUpperCase(),want=$('want').value.toUpperCase().match(/\b[A-Z]{2}\b/g),max=+$('cost').value||999999;
+const all=D.map(([n,st,a,s,g,ci,co,z,m])=>{
+ const cost=+(st===home?ci:co),p=(gpa-g)*5+(Math.min(ap,10)-6)*.08+(ec-1.5)*.3+(+s&&sat?(sat-s)/200:0);
+ const tier=a<20||p<-.6?'Reach':p>.4&&a>=35?'Likely':'Target';
+ let l=Math.log(+a/(100-a))+p*(a<20?.6:1.1);
+ if(ci!==co&&st!==home)l-=.3;
+ if((tag==='c'||tag==='e')&&a<60)l-=.4;
+ const q=100/(1+Math.exp(-l)),lo=Math.max(1,Math.round(q*.7)),hi=Math.min(95,Math.max(lo+2,Math.round(q*1.3)));
+ return{chance:lo+'–'+hi+'%',n,st,a:+a,s:+s,g:+g,cost,z,m,p,tier}})
+.filter(c=>c.p>-2.5&&c.cost*1000<=max&&(!want||want.includes(c.st))&&(!tag||c.m.includes(tag)));
+const rank=c=>Math.abs(c.p-{Reach:-.5,Target:.2,Likely:1}[c.tier])-(c.st===home?.3:0);
+let h=lines.length?'<h2>Your activities</h2><ul>'+lines.map((l,i)=>`<li><b>${esc(l)}</b>: ${r[i][1]}</li>`).join('')+'</ul><small>Rated by keywords, so treat it as a rough guide.</small>':'';
+if(mt&&!tag)h+='<p>I couldn’t match that major, so all schools are shown.</p>';
+for(const t of['Likely','Target','Reach']){
+ let uc=0;const x=all.filter(c=>c.tier===t).sort((a,b)=>rank(a)-rank(b)).filter(c=>!/^(UC|UCLA)/.test(c.n)||++uc<=2).slice(0,8);
+ h+=`<h2>${t}</h2>`+(x.length?x.map(c=>`<article><h3>${c.n}, ${c.st}</h3><ul><li><b>Rough chance: ${c.chance}</b></li><li>GPA: yours ${gpa}, typical about ${c.g}</li><li>${!c.s?'Test scores not used':sat?`SAT: yours ${sat}${act?' (or ACT equivalent)':''}, typical about ${c.s}`:'Typical SAT about '+c.s}</li><li>Admits about ${c.a}%${c.a<20?', so it’s a reach for anyone':''}</li><li>About $${c.cost}k a year before aid. ${{S:'Small',M:'Medium',L:'Large'}[c.z]} school.</li></ul><a target="_blank" rel="noopener" href="https://collegescorecard.ed.gov/search/?search=${encodeURIComponent(c.n)}">Check official data</a><button type="button" class="save" data-n="${c.n}" data-c="${c.chance}">☆ Save</button></article>`).join(''):'<p>No matches. Try more states or a higher cost.</p>')}
+$('out').innerHTML=h+'<p>All figures are rough estimates, not predictions. Chances are a simple formula, not admissions data, and ignore essays and recommendations. Check the school’s site, including whether it offers your exact major.</p>';$('out').scrollIntoView()};
+let mine=[];try{mine=JSON.parse(localStorage.getItem('fit')||'[]')}catch(e){}
+function draw(){$('mine').innerHTML=mine.length?mine.map((c,i)=>`<article><b>${esc(c.n)}</b> (${esc(c.c)} when saved)<button type="button" class="del" data-i="${i}">Remove</button></article>`).join(''):'<p>Tap ☆ Save on a school to keep it here.</p>'}
+document.addEventListener('click',e=>{const b=e.target;
+if(b.classList.contains('save')){if(!mine.some(c=>c.n===b.dataset.n))mine.push({n:b.dataset.n,c:b.dataset.c});b.textContent='★ Saved'}
+else if(b.classList.contains('del'))mine.splice(+b.dataset.i,1);else return;
+try{localStorage.setItem('fit',JSON.stringify(mine))}catch(e){}draw()});
+draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
